@@ -38,7 +38,7 @@ figure{margin:0;position:relative;aspect-ratio:16/9;flex-shrink:1;min-height:0;c
 canvas{display:block;height:100%;width:min(100%,177.778cqh);margin:auto;cursor:pointer}
 .free canvas,#keyboard{touch-action:none;user-select:none;-webkit-user-select:none}
 .free canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,237cqh);height:auto}
-main:not(.free) .manual,.free:not(.robot) nav,.free:not(.robot) #cameraHint,.free #ped,.free #msg,.free .transport>:not(.manual,#full){display:none}
+main:not(.free) .manual,.free:not(.robot) nav,.free:not(.robot) #cameraHint,.free #ped,.free #msg,.free .transport>:not(.manual,#listening){display:none}
 #keyboard{position:relative;height:clamp(84px,min(12cqw,16svh),162px);margin-top:10px;isolation:isolate;border-top:3px solid #883830;background:#191b26}
 #keyboard button{position:absolute;top:0;height:100%;padding:0 0 9px;align-items:end;border-radius:0 0 2px 2px;background:linear-gradient(#adaeb7,#eee9de 19%,#fffaf0 96%,#c9c5b9 97%);box-shadow:inset -1px 0 #2b303b;color:#495262;font:600 clamp(10px,1.14cqw,16px) sans-serif;transition:none}
 #keyboard .black{height:61%;z-index:1;background:linear-gradient(#070a10,#2a3346 88%,#0c1019 90%);box-shadow:inset 0 0 0 1px #060914,0 2px 3px #0007;color:var(--gold);font-size:clamp(9px,.94cqw,14px)}
@@ -78,6 +78,11 @@ input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90de
 input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:var(--f);border-radius:50%;border:0;margin-top:-4.5px;box-shadow:0 0 8px #e9ae6c90}
 .marker{height:9px;top:10.5px;width:1px;position:absolute;background:#f4efe49c;pointer-events:none}
 select{display:block;background-color:#111a29;border:1px solid #ffffff1d;border-radius:6px;color:#ebe4d5;min-width:170px;font:italic 18px Fin,Georgia,serif;padding:6px 8px}
+#listening,#volumeControl{display:flex;align-items:center;gap:7px}
+#listening{margin-left:auto}
+#volumeControl svg{width:17px}
+#volume{width:clamp(68px,8cqw,104px);height:32px}
+#volumeValue{width:4.5ch;text-align:right}
 #full{padding:8px}
 #song{background:var(--gold);color:var(--ink);font-size:15px;font-weight:600;min-height:42px;flex:none}
 #song svg:last-child{width:15px}
@@ -109,6 +114,7 @@ main:fullscreen{width:100%;max-width:none;background:#050816;padding:0 1.5%;max-
   header,.meta,.panel,.transport{gap:9px}
   nav button{padding:8px;gap:4px}
   .work span{display:none}
+  .midi #chapter{min-width:0;width:96px}
   .work{font-size:23px}
   .artist{letter-spacing:.12em}
   .seg button,#connectMidi,#song{padding:8px 10px}
@@ -119,6 +125,10 @@ main:fullscreen{width:100%;max-width:none;background:#050816;padding:0 1.5%;max-
   .seg button,#connectMidi{padding:8px;font-size:12px}
   #song{font-size:14px}
   .artist{letter-spacing:.06em}
+}
+@container(max-width:840px){
+  .transport{flex-wrap:wrap}
+  #track{flex-basis:calc(100% - 240px)}
 }
 @container(max-width:740px){
   header{flex-wrap:wrap}
@@ -131,7 +141,7 @@ main:fullscreen{width:100%;max-width:none;background:#050816;padding:0 1.5%;max-
   #keyboard button,#keyboard .black{font-size:0}
   #keyboard small{display:none}
   #hint{font-size:11px;padding:3px 6px}
-  .transport{gap:6px;flex-wrap:wrap}
+  .transport{gap:6px}
   nav{gap:2px;padding:6px 0}
   nav button{font-size:12px;padding:8px 6px}
   #play{padding:7px;min-width:90px;gap:3px}
@@ -139,9 +149,6 @@ main:fullscreen{width:100%;max-width:none;background:#050816;padding:0 1.5%;max-
   #chapter{width:108px}
 }
 @container(max-width:580px){
-  #compare{order:2}
-  #chapter{order:1;flex:1 0 calc(100% - 135px);min-width:0}
-  #track{min-width:60px}
   #robot,#sustain,#connectMidi,#song,.seg button{font-size:12px;padding:8px 6px}
   #robot,#song{gap:4px}
   #song svg:first-child{display:none}
@@ -157,9 +164,18 @@ main:fullscreen{width:100%;max-width:none;background:#050816;padding:0 1.5%;max-
   main:not(.midi) .work span{display:block;margin:0;font-size:20px;color:var(--f)}
 }
 @container(max-width:660px){
-  .midi #track{flex-basis:calc(100% - 230px)}
-  .midi #chapter{order:1;flex:1 0 70px}
-  .midi #compare,.midi:not(.free) #robot{order:1}
+  #track{flex-basis:calc(100% - 370px);min-width:60px}
+  #pitches{min-width:48px}
+  #chapter{order:1;flex:1 0 70px}
+  #compare,.midi:not(.free) #robot{order:1}
+}
+@container(max-width:480px){
+  #listening{flex:1 0 174px}
+  #volumeControl,#volume{flex:1;min-width:68px}
+}
+@container(max-width:420px){
+  #listening{order:2}
+  #track{flex-basis:calc(100% - 190px)}
 }
 @media(max-width:600px){
   main,main.free{width:100%}
@@ -245,7 +261,14 @@ main:fullscreen{width:100%;max-width:none;background:#050816;padding:0 1.5%;max-
 <button class="manual" id="robot" aria-pressed="false">ロボット表示<span>オフ</span></button>
 <button class="manual" id="sustain" aria-pressed="false">ダンパーペダル</button>
 <output class="manual" id="pitches" aria-label="押している鍵"></output>
-<button id="full" aria-label="全画面" title="全画面"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
+<div id="listening">
+  <label id="volumeControl" class="time" title="マスター音量">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 9a4.5 4.5 0 0 1 0 6 M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <input id="volume" type="range" min="0" max="150" value="100" aria-label="マスター音量">
+    <span id="volumeValue">100%</span>
+  </label>
+  <button id="full" aria-label="全画面" title="全画面"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
+</div>
 </div>
 <div class="manual" id="midiStatus" role="status"></div>
 <div id="notice" role="status"></div>
@@ -669,6 +692,11 @@ function fail(e){
 function hammerBank(model){
   const speed=v=>.115+4.95*(v/127)**1.61,reference=speed(70),tau=2*Math.PI;
   const dt=1/192000;
+  // Continue the original 19 log10 curve at its tangent below the score's 2.5th percentile.
+  const soft=30.23,knee=speed(soft)+.05;
+  const slope=19*1.61*(1-.165/knee)/(Math.LN10*soft);
+  const sigma=6,radius=3*sigma;
+  const weights=Array.from({length:radius+1},(_,i)=>Math.exp(-.5*(i/sigma)**2));
   const keys=[];
   let i=0;
   for(let k=21;k<=108;k++){
@@ -723,7 +751,10 @@ function hammerBank(model){
       const w=Math.min(1,Math.max(0,(v-37)/33)),u=Math.min(1,Math.max(0,(v-70)/31));
       spectrum(vel,out);
       bank[at]=vel;
-      bank[at+1]=level*((vel+.05)/(reference+.05))**.95;
+      const db=19*Math.log10(Math.max(knee,vel+.05)/(reference+.05))+slope*Math.min(0,v-soft);
+      // Fit in dB to the wet and dry recording's 80 ms attack levels (PASS7-REPORT).
+      const trim=.188/(1+Math.exp((50-v)/5))-.0523*Math.log1p(Math.exp((v-70)/3));
+      bank[at+1]=level*10**((db+trim)/20);
       bank[at+2]=Math.min(.0039,Math.max(.00165,.0011+.32/f0+.00020*(2-vel)));
       let power=0;
       for(let h=0;h<n;h++){
@@ -734,8 +765,26 @@ function hammerBank(model){
         const gain=color**.70*mid**.30*Math.min(3.5,Math.max(.26,ratio))**.30*
           Math.exp(Math.min(0,Math.max(-.36,(v-37)*.015))*Math.min(2,m[j]/1250));
         power+=gain*gain;
-        bank[at+3+h*2]=gain*Math.cos(phase);
-        bank[at+4+h*2]=gain*Math.sin(phase);
+        bank[at+3+h*2]=gain;
+        bank[at+4+h*2]=phase;
+      }
+      const scale=Math.sqrt(2/power);
+      for(let j=at+3;j<at+stride;j+=2)bank[j]*=scale;
+    }
+    // Filter the signed phase offsets separately: atan2 wraps, and averaging phasors can cancel a partial.
+    const raw=bank.slice();
+    for(let v=0;v<127;v++){
+      const at=v*stride,first=Math.max(-radius,-v),last=Math.min(radius,126-v);
+      let power=0;
+      for(let j=at+3;j<at+stride;j+=2){
+        let gain=0,phase=0,sum=0;
+        for(let d=first;d<=last;d++){
+          const w=weights[Math.abs(d)];
+          gain+=w*raw[j+d*stride];phase+=w*raw[j+1+d*stride];sum+=w;
+        }
+        phase/=sum;
+        power+=gain*gain;
+        bank[j]=gain*Math.cos(phase);bank[j+1]=gain*Math.sin(phase);
       }
       const scale=Math.sqrt(2/power);
       for(let j=at+3;j<at+stride;j++)bank[j]*=scale;
@@ -759,11 +808,13 @@ function pianoProcessor(){
       this.end=4*Math.floor((seconds+7.6*this.release+.055)*sr/4);
     }
     strike(key,k,v,start,up,damp,age,serial){
-      const {n,release,m,bank}=key,at=(v-1)*(2*n+3);
+      const {n,release,m,bank}=key,step=2*n+3;
+      const lo=Math.min(126,Math.floor(v)),at=(lo-1)*step,f=v-lo;
+      const value=j=>bank[at+j]+f*(bank[at+step+j]-bank[at+j]);
       this.k=k;this.start=start;this.up=up;this.release=release;
       this.damp(k>=69?3.1:damp);
       if(age>=this.end)return false;
-      this.vel=bank[at];this.level=bank[at+1];this.attack=bank[at+2]*sr;
+      this.vel=value(0);this.level=value(1);this.attack=value(2)*sr;
       this.w=Math.max(0,Math.min(1,(v-37)/33));
       this.u=Math.max(0,Math.min(1,(v-70)/31));
       this.impact=k*stride;
@@ -774,7 +825,7 @@ function pianoProcessor(){
       const a=this.modes,t=age/sr;
       let size=0;
       for(let h=0;h<n;h++){
-        const x=bank[at+3+2*h],y=bank[at+4+2*h],shift=tau*m[34*h]*(v-65)*.0000014;
+        const x=value(3+2*h),y=value(4+2*h),shift=tau*m[34*h]*(v-65)*.0000014;
         for(let j=34*h+4;j<34*h+34;j+=6){
           const d=m[j],omega=m[j+1]+shift;
           const al=x*m[j+2]-y*m[j+3],bl=x*m[j+3]+y*m[j+2];
@@ -1045,7 +1096,7 @@ function pianoEvents(midi,cursor,pedal){
     const end=n.key>=69?n.start+3.1:pedal?n.end:n.up;
     if(end+1.04<=cursor)continue;
     events[i++]=Math.round(n.start*sr);events[i++]=n.key;
-    events[i++]=Math.round(n.velocity*127);
+    events[i++]=n.velocity*127;
     events[i++]=Math.floor((n.up-n.start)*sr);events[i++]=end-n.start;
   }
   if(pedal)for(const p of pedals){
@@ -1117,7 +1168,27 @@ function pianoMix(audio,source,room,levels){
   return master;
 }
 
-async function createPiano(audio){
+// Leave room for boost before the shaper's [-1,1] input clamp. Restore unity below the knee.
+function masterGain(audio,volume){
+  const input=audio.createGain(),guard=audio.createWaveShaper();
+  guard.curve=Float32Array.from({length:4097},(_,i)=>{
+    const x=i/1024-2,a=Math.abs(x);
+    return a<=.93?x:Math.sign(x)*(.93+.06*Math.tanh((a-.93)/.06));
+  });
+  function readVolume(){
+    const percent=volume.valueAsNumber;
+    volume.style.setProperty('--v',100*percent/volume.max+'%');
+    volume.setAttribute('aria-valuetext',percent+'%');
+    el('volumeValue').textContent=percent+'%';
+    return percent/200;
+  }
+  input.gain.value=readVolume();
+  volume.oninput=()=>input.gain.setTargetAtTime(readVolume(),audio.currentTime,.012);
+  input.connect(guard);guard.connect(audio.destination);
+  return input;
+}
+
+async function createPiano(audio,destination=audio.destination){
   if(!audio.audioWorklet)throw Error("この環境では物理モデリング音源を利用できません。");
   // A file:// page has an opaque origin. Chrome rejects blob: worklet modules there.
   const url=code=>'data:text/javascript;charset=utf-8,'+encodeURIComponent(code);
@@ -1159,7 +1230,7 @@ async function createPiano(audio){
       source.disconnect();
       const levels=midi&&pianoLevels[midi.track];
       const mix=pianoMix(audio,source,room,levels?levels[!pedal&&levels.length>1?1:0]:liveLevels);
-      output=audio.createGain();mix.connect(output);output.connect(audio.destination);
+      output=audio.createGain();mix.connect(output);output.connect(destination);
       if(!midi){
         send({type:'start',origin:0,down:false});
         return;
@@ -1452,7 +1523,8 @@ async function init(){
     await image.decode();images[name]=image;
   }));
   const audio=new AudioContext({sampleRate:48000,latencyHint:'interactive'});
-  const instrument=createPiano(audio).catch(e=>{console.error(e);return null;});
+  const volume=el('volume'),master=masterGain(audio,volume);
+  const instrument=createPiano(audio,master).catch(e=>{console.error(e);return null;});
   const wav=Promise.all(['wet','dry'].map(n=>audio.decodeAudioData(bytes(n).buffer)));
   const [meshRaw,triRaw,matRaw,viewRaw,keys,pedal]=await Promise.all(['mesh','tri','bones','cams','piano','ped'].map(unpack));
   const mesh=interleave(meshRaw,32),idx=new Uint32Array(interleave(triRaw,4));
@@ -1497,7 +1569,7 @@ async function init(){
   if(gl.getError()!==gl.NO_ERROR)throw Error("3D 表示エラー");
   const [decoded,piano]=await Promise.all([wav,instrument]);
   for(let i=0;i<2;i++){
-    const gain=audio.createGain();gain.gain.value=i?0:1;gain.connect(audio.destination);nodes.push(gain);
+    const gain=audio.createGain();gain.gain.value=i?0:1;gain.connect(master);nodes.push(gain);
     if(Math.abs(decoded[i].duration-duration)>.03)throw Error('音声の長さが合いません。');
   }
   function start(){
@@ -1621,7 +1693,7 @@ async function init(){
     if(k===undefined)return;
     if(!held(k)){
       if(audio.state!=='running')audio.resume().catch(fail);
-      piano.send({type:'on',k,v:Math.round(velocity*127)});
+      piano.send({type:'on',k,v:velocity*127});
       const on=performance.now();
       live.trails[k]={on,off:Infinity,velocity};
       const travel=Math.min(...live.hands.map(h=>Math.abs(score.x[k]-h.pose[0][0])));
@@ -1919,7 +1991,7 @@ async function init(){
       return;
     }
     if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle();}
-    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setTime(position()+(e.key==='ArrowRight'?5:-5));}
+    if(e.target!==volume&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();setTime(position()+(e.key==='ArrowRight'?5:-5));}
     if(/^[1-8]$/.test(e.key))changeView(Number(e.key)-1);
     if(e.code==='KeyP')switchPedal(!ped);
   });
